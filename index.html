@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PadelPeak Coach | Performance, Hipertrofia & Prevenção</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        zinc: {
+                            950: '#09090b',
+                            900: '#18181b',
+                            850: '#1f1f23',
+                        },
+                        lime: {
+                            400: '#a3e635',
+                            500: '#84cc16',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        .tab-active {
+            color: #a3e635;
+            border-bottom: 2px solid #a3e635;
+        }
+        .svg-figure { stroke: #d4d4d8; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+        .svg-bar { stroke: #a3e635; stroke-width: 3; stroke-linecap: round; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-6">
+
+    <!-- Header Principal -->
+    <header class="sticky top-0 z-40 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lime-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-lime-400/20">
+                    <svg class="w-6 h-6 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-white leading-none">
+                        PadelPeak <span class="text-lime-400">Coach</span>
+                    </h1>
+                    <p id="header-phase-badge" class="text-[11px] font-medium text-emerald-400 mt-0.5">
+                        Carregando periodização...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Indicador de Semana Rápido -->
+            <div class="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5">
+                <button onclick="window.changeWeek(-1)" class="text-zinc-400 hover:text-white px-1 font-bold" title="Semana anterior">&lsaquo;</button>
+                <span class="text-xs text-zinc-400 hidden sm:inline">Sem</span>
+                <span id="header-week-num" class="text-sm font-bold text-lime-400">1</span>
+                <span class="text-xs text-zinc-500">/52</span>
+                <button onclick="window.changeWeek(1)" class="text-zinc-400 hover:text-white px-1 font-bold" title="Próxima semana">&rsaquo;</button>
+            </div>
+        </div>
+
+        <!-- Navegação Desktop (Abas) -->
+        <nav class="hidden md:flex max-w-6xl mx-auto px-4 gap-6 border-t border-zinc-900">
+            <button onclick="window.switchTab('hoje')" data-tab="hoje" class="nav-btn py-3 text-sm font-semibold text-zinc-400 hover:text-white transition">Hoje / Treino</button>
+            <button onclick="window.switchTab('checkin')" data-tab="checkin" class="nav-btn py-3 text-sm font-semibold text-zinc-400 hover:text-white transition">Check-in Padel</button>
+            <button onclick="window.switchTab('calendario')" data-tab="calendario" class="nav-btn py-3 text-sm font-semibold text-zinc-400 hover:text-white transition">Calendário</button>
+            <button onclick="window.switchTab('periodizacao')" data-tab="periodizacao" class="nav-btn py-3 text-sm font-semibold text-zinc-400 hover:text-white transition">Periodização (52 Sem.)</button>
+            <button onclick="window.switchTab('historico')" data-tab="historico" class="nav-btn py-3 text-sm font-semibold text-zinc-400 hover:text-white transition">Histórico & Volume</button>
+            <button onclick="window.switchTab('perfil')" data-tab="perfil" class="nav-btn py-3 text-sm font-semibold text-zinc-400 hover:text-white transition">Perfil</button>
+        </nav>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+        <!-- ABA: HOJE / TREINO -->
+        <section id="tab-hoje" class="tab-content space-y-5">
+            <!-- Banner Coach Live (Lookahead 2 Semanas) -->
+            <div id="coach-live-banner" class="rounded-2xl bg-gradient-to-r from-zinc-900 via-zinc-900 to-emerald-950/40 border border-emerald-500/30 p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="relative flex h-2.5 w-2.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-lime-400"></span>
+                            </span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-lime-400">Coach Live • Lookahead (Semana Atual + Próxima)</span>
+                        </div>
+                        <p id="coach-live-message" class="text-sm text-zinc-100 font-medium">
+                            Analisando sua agenda de Padel...
+                        </p>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2 text-center min-w-[70px]">
+                            <div class="text-[10px] uppercase text-zinc-500 font-semibold">Volume</div>
+                            <div id="coach-live-vol" class="text-sm font-bold text-lime-400">100%</div>
+                        </div>
+                        <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2 text-center min-w-[74px]">
+                            <div class="text-[10px] uppercase text-zinc-500 font-semibold">RIR Alvo</div>
+                            <div id="coach-live-rir" class="text-sm font-bold text-emerald-400">RIR 2</div>
+                        </div>
+                        <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2 text-center min-w-[72px]">
+                            <div class="text-[10px] uppercase text-zinc-500 font-semibold">Tempo</div>
+                            <div id="coach-live-time" class="text-sm font-bold text-white">~45 min</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-zinc-800/70 text-xs">
+                    <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3 py-2">
+                        <span class="text-zinc-500 font-semibold uppercase text-[10px]">Semana Atual:</span>
+                        <span id="coach-current-week-detail" class="text-zinc-200 ml-1 font-medium">-</span>
+                    </div>
+                    <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl px-3 py-2">
+                        <span class="text-zinc-500 font-semibold uppercase text-[10px]">Próxima Semana:</span>
+                        <span id="coach-next-week-detail" class="text-zinc-200 ml-1 font-medium">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seletor de Treino A / B / C -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="workout-title" class="text-xl font-bold text-white">Treino A</h2>
+                        <span id="workout-mode-badge" class="hidden px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 text-[10px] font-bold uppercase">Modo Tapering • Exercícios Trocados</span>
+                    </div>
+                    <p id="workout-subtitle" class="text-xs text-zinc-400 mt-0.5">Push + Quadríceps</p>
+                </div>
+                <div class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800 self-start sm:self-auto">
+                    <button onclick="window.selectWorkout('A')" id="btn-workout-A" class="px-4 py-1.5 rounded-lg text-xs font-bold transition">Treino A</button>
+                    <button onclick="window.selectWorkout('B')" id="btn-workout-B" class="px-4 py-1.5 rounded-lg text-xs font-bold transition">Treino B</button>
+                    <button onclick="window.selectWorkout('C')" id="btn-workout-C" class="px-4 py-1.5 rounded-lg text-xs font-bold transition">Treino C</button>
+                </div>
+            </div>
+
+            <!-- Lista de Exercícios -->
+            <div id="exercises-container" class="space-y-4">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <!-- Botão Concluir Treino -->
+            <div class="pt-2">
+                <button onclick="window.finishWorkout()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 text-zinc-950 font-extrabold text-base shadow-lg shadow-lime-400/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Concluir Treino e Avançar Sequência
+                </button>
+            </div>
+        </section>
+
+        <!-- ABA: CHECK-IN PADEL -->
+        <section id="tab-checkin" class="tab-content hidden space-y-5">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Check-in Rápido de Padel</h2>
+                    <p class="text-xs text-zinc-400">Registre sua atividade em quadra para hoje. O algoritmo Coach Live recalcula imediatamente a semana atual e a próxima.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="window.quickLogPadel('treino')" class="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 hover:bg-blue-500/20 transition text-left space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono font-bold text-blue-400">treino()</span>
+                            <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+                        </div>
+                        <div class="font-bold text-white">Treino de Padel</div>
+                        <div class="text-xs text-zinc-400">Técnica, tática ou físico em quadra</div>
+                    </button>
+
+                    <button onclick="window.quickLogPadel('jogo')" class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 transition text-left space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono font-bold text-emerald-400">jogo()</span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div class="font-bold text-white">Jogo de Padel</div>
+                        <div class="text-xs text-zinc-400">Partida amistosa ou ranking</div>
+                    </button>
+
+                    <button onclick="window.quickLogPadel('campeonato')" class="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition text-left space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono font-bold text-red-400">campeonato()</span>
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                        </div>
+                        <div class="font-bold text-white">Campeonato</div>
+                        <div class="text-xs text-zinc-400">Ativa tapering (-50% volume) + troca exercícios</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+                <h3 class="text-sm font-bold text-white">Eventos da Semana Selecionada (Sem. <span id="checkin-week-num">1</span>)</h3>
+                <div id="checkin-week-summary" class="space-y-2 text-sm text-zinc-300"></div>
+            </div>
+        </section>
+
+        <!-- ABA: CALENDÁRIO -->
+        <section id="tab-calendario" class="tab-content hidden space-y-4">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 id="calendar-month-year" class="text-lg font-bold text-white capitalize">Janeiro de 2027</h2>
+                        <p class="text-xs text-zinc-400">Clique em qualquer dia para adicionar ou remover eventos. Torneio pré-cadastrado em 24/01/2027.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="window.changeMonth(-1)" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <button onclick="window.changeMonth(1)" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Legenda -->
+                <div class="flex flex-wrap gap-3 text-xs">
+                    <span class="flex items-center gap-1.5 text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> jogo()</span>
+                    <span class="flex items-center gap-1.5 text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> campeonato()</span>
+                    <span class="flex items-center gap-1.5 text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> treino()</span>
+                    <span class="flex items-center gap-1.5 text-zinc-300"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Academia (A/B/C)</span>
+                </div>
+
+                <!-- Dias da Semana -->
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-zinc-500 uppercase pt-2">
+                    <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                </div>
+
+                <!-- Grade do Calendário -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+            </div>
+        </section>
+
+        <!-- ABA: PERIODIZAÇÃO (52 SEMANAS) -->
+        <section id="tab-periodizacao" class="tab-content hidden space-y-4">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Periodização Anual (52 Semanas)</h2>
+                        <p class="text-xs text-zinc-400">Clique em uma semana para ativá-la e recalcular o Coach Live automaticamente.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="window.changeWeek(-1)" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white">Anterior</button>
+                        <span id="period-current-week-label" class="text-sm font-bold text-lime-400 px-2">Sem 1</span>
+                        <button onclick="window.changeWeek(1)" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white">Próxima</button>
+                    </div>
+                </div>
+
+                <!-- Legenda das Fases -->
+                <div class="flex flex-wrap gap-2 text-[11px] font-medium">
+                    <span class="px-2.5 py-1 rounded-lg bg-teal-400/10 text-teal-300 border border-teal-400/20">Sem. 1–3: Base & Tendões</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-red-400/10 text-red-400 border border-red-400/20">Sem. 4: Tapering Pré-Torneio (24/01)</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-lime-400/10 text-lime-400 border border-lime-400/20">Sem. 5–16: Hipertrofia / Acumulação</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-400/10 text-blue-400 border border-blue-400/20">Sem. 17–28: Força Máxima & Estrutura</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-400/10 text-purple-400 border border-purple-400/20">Sem. 29–40: Conversão em Potência</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-400/10 text-emerald-400 border border-emerald-400/20">Sem. 41–52: Manutenção & Picos</span>
+                </div>
+
+                <!-- Grade 52 Semanas -->
+                <div id="periodization-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2"></div>
+            </div>
+        </section>
+
+        <!-- ABA: HISTÓRICO & VOLUME -->
+        <section id="tab-historico" class="tab-content hidden space-y-5">
+            <!-- Resumo Rápido -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                    <div class="text-xs text-zinc-400">Treinos Concluídos</div>
+                    <div id="stat-total-workouts" class="text-2xl font-extrabold text-lime-400 mt-1">0</div>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+                    <div class="text-xs text-zinc-400">Volume Acumulado</div>
+                    <div id="stat-total-volume" class="text-2xl font-extrabold text-emerald-400 mt-1">0 kg</div>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 col-span-2 sm:col-span-1">
+                    <div class="text-xs text-zinc-400">Próximo Treino</div>
+                    <div id="stat-next-workout" class="text-2xl font-extrabold text-white mt-1">Treino A</div>
+                </div>
+            </div>
+
+            <!-- Auditoria de Volume Semanal por Grupo Muscular -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Auditoria de Séries Efetivas / Semana</h2>
+                        <p class="text-xs text-zinc-400">Meta baseada em evidências: ~8–12 séries efetivas/semana (reflete o multiplicador atual do Coach Live).</p>
+                    </div>
+                    <span id="audit-multiplier-badge" class="px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-400 text-xs font-bold self-start sm:self-auto">Multiplicador: 100%</span>
+                </div>
+                <div id="muscle-audit-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+
+            <!-- Sessões Recentes -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-3">
+                <h2 class="text-base font-bold text-white">Sessões Recentes</h2>
+                <div id="history-list" class="space-y-3">
+                    <p class="text-sm text-zinc-500">Nenhuma sessão concluída ainda. Finalize um treino na aba "Hoje / Treino"!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA: PERFIL -->
+        <section id="tab-perfil" class="tab-content hidden space-y-5">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Perfil do Atleta & Objetivos</h2>
+                        <p class="text-xs text-zinc-400">Seus dados são salvos automaticamente no navegador.</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[11px] uppercase text-zinc-500 font-semibold">IMC Atual</div>
+                        <div id="profile-imc" class="text-xl font-extrabold text-lime-400">22.4</div>
+                        <div id="profile-imc-label" class="text-[10px] text-emerald-400 font-medium">Peso Normal</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-zinc-300">Peso Atual (kg)</label>
+                        <input type="number" step="0.1" id="input-weight" oninput="window.updateIMC()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:border-lime-400 focus:outline-none">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-zinc-300">Altura (m)</label>
+                        <input type="number" step="0.01" id="input-height" oninput="window.updateIMC()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:border-lime-400 focus:outline-none">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-zinc-300">Meta de Peso (kg)</label>
+                        <input type="number" step="0.1" id="input-target-weight" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:border-lime-400 focus:outline-none">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-zinc-300">% de Gordura Alvo</label>
+                        <input type="number" step="0.5" id="input-target-bf" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:border-lime-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-lime-400">Estratégia do Coach</div>
+                    <ul class="text-sm text-zinc-300 space-y-1 list-disc list-inside">
+                        <li>Performance e explosão específica no Padel</li>
+                        <li>Hipertrofia completa sem grupos deficientes (meta: <span id="goal-weight-text" class="text-white font-semibold">85 kg</span> / <span id="goal-bf-text" class="text-white font-semibold">12%</span> BF)</li>
+                        <li>Blindagem articular: manguito rotador (ombro) e tendão de Aquiles (sóleo)</li>
+                        <li>Duração máxima por sessão: <span class="text-emerald-400 font-semibold">40 a 50 minutos</span></li>
+                    </ul>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="window.saveProfile()" class="px-6 py-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-bold text-sm transition">
+                        Salvar Perfil
+                    </button>
+                    <span id="profile-saved-toast" class="hidden text-xs font-semibold text-emerald-400">Perfil salvo com sucesso!</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Navegação Inferior Mobile -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 flex justify-around py-2 px-1">
+        <button onclick="window.switchTab('hoje')" data-tab="hoje" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-zinc-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Hoje
+        </button>
+        <button onclick="window.switchTab('checkin')" data-tab="checkin" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-zinc-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Padel
+        </button>
+        <button onclick="window.switchTab('calendario')" data-tab="calendario" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-zinc-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Agenda
+        </button>
+        <button onclick="window.switchTab('periodizacao')" data-tab="periodizacao" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-zinc-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            52 Sem
+        </button>
+        <button onclick="window.switchTab('historico')" data-tab="historico" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-zinc-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Volume
+        </button>
+        <button onclick="window.switchTab('perfil')" data-tab="perfil" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-zinc-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            Perfil
+        </button>
+    </nav>
+
+    <!-- MODAL: Editar Dia do Calendário -->
+    <div id="calendar-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-date-title" class="text-lg font-bold text-white">Editar Dia</h3>
+                <button onclick="window.closeCalendarModal()" class="text-zinc-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-semibold text-zinc-400 uppercase">Adicionar Evento</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="window.addEventToSelectedDate('jogo')" class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold hover:bg-emerald-500/25">+ jogo()</button>
+                    <button onclick="window.addEventToSelectedDate('campeonato')" class="p-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 text-xs font-bold hover:bg-red-500/25">+ campeonato()</button>
+                    <button onclick="window.addEventToSelectedDate('treino')" class="p-2.5 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-400 text-xs font-bold hover:bg-blue-500/25">+ treino()</button>
+                    <button onclick="window.addEventToSelectedDate('academia')" class="p-2.5 rounded-xl bg-purple-500/15 border border-purple-500/40 text-purple-400 text-xs font-bold hover:bg-purple-500/25">+ Academia (A/B/C)</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-semibold text-zinc-400 uppercase">Eventos neste dia</div>
+                <div id="modal-day-events" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Conclusão Pós-Treino (Feedback Científico) -->
+    <div id="finish-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-lime-400/40 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl shadow-lime-400/10 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full bg-lime-400/15 text-lime-400 text-[11px] font-bold uppercase">Sessão Concluída</span>
+                    <h3 id="finish-modal-title" class="text-2xl font-extrabold text-white mt-2">Treino A Finalizado!</h3>
+                </div>
+                <button onclick="window.closeFinishModal()" class="text-zinc-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] uppercase text-zinc-500 font-semibold">Volume Total</div>
+                    <div id="finish-volume" class="text-lg font-extrabold text-lime-400 mt-0.5">0 kg</div>
+                </div>
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] uppercase text-zinc-500 font-semibold">Séries Feitas</div>
+                    <div id="finish-sets" class="text-lg font-extrabold text-emerald-400 mt-0.5">0</div>
+                </div>
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] uppercase text-zinc-500 font-semibold">Duração Est.</div>
+                    <div id="finish-time" class="text-lg font-extrabold text-white mt-0.5">45 min</div>
+                </div>
+            </div>
+
+            <div class="bg-zinc-950/70 border border-zinc-800 rounded-2xl p-4 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Músculos Trabalhados</div>
+                <p id="finish-muscles-primary" class="text-sm text-zinc-200"><strong class="text-white">Primários:</strong> -</p>
+                <p id="finish-muscles-secondary" class="text-sm text-zinc-400"><strong class="text-zinc-300">Secundários:</strong> -</p>
+            </div>
+
+            <div class="bg-zinc-950/70 border border-zinc-800 rounded-2xl p-4 space-y-1.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-lime-400">Objetivo Fisiológico</div>
+                <p id="finish-physiology" class="text-sm text-zinc-300 leading-relaxed">-</p>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-950/60 to-zinc-950 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Previsão de Evolução em Quadra</div>
+                <p id="finish-prediction" class="text-sm text-zinc-200 leading-relaxed">-</p>
+            </div>
+
+            <button onclick="window.closeFinishModal()" class="w-full py-3.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-bold text-sm transition">
+                Fechar e ir para o Próximo Treino
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. ESTADO GLOBAL & PERSISTÊNCIA (LOCALSTORAGE)
+           ========================================================= */
+        const STORAGE_KEY = 'padelpeak_coach_v3';
+
+        const DEFAULT_STATE = {
+            profile: { weight: 78.5, height: 1.87, targetWeight: 85, targetBF: 12 },
+            currentWeek: 1,
+            currentWorkout: 'A',
+            calendarView: { year: 2027, month: 0 }, // Janeiro de 2027
+            events: {
+                '2027-01-24': [{ type: 'campeonato', label: 'campeonato()' }]
+            },
+            workoutLogs: {},
+            history: []
+        };
+
+        let state = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+                    ...parsed,
+                    profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+                    events: { ...DEFAULT_STATE.events, ...(parsed.events || {}) }
+                };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        /* =========================================================
+           2. ILUSTRAÇÕES TÉCNICAS EM SVG INLINE (Sem links externos)
+           ========================================================= */
+        const SVGS = {
+            agachamento: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <line x1="25" y1="24" x2="65" y2="24" class="svg-bar"/>
+                <circle cx="45" cy="17" r="5" class="svg-figure"/>
+                <line x1="45" y1="22" x2="45" y2="47" class="svg-figure"/>
+                <line x1="45" y1="47" x2="64" y2="55" stroke="#a3e635" stroke-width="5" stroke-linecap="round"/>
+                <line x1="64" y1="55" x2="52" y2="78" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                <text x="68" y="25" fill="#a1a1aa" font-size="8" font-family="sans-serif">Quadríceps</text>
+                <text x="68" y="36" fill="#a3e635" font-size="8" font-family="sans-serif">Glúteos</text>
+            </svg>`,
+            supino_inc: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <line x1="24" y1="68" x2="72" y2="38" stroke="#3f3f46" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="62" cy="30" r="5" class="svg-figure"/>
+                <line x1="57" y1="36" x2="36" y2="54" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <line x1="52" y1="36" x2="48" y2="14" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="44" y1="14" x2="56" y2="14" class="svg-bar"/>
+                <text x="68" y="64" fill="#a1a1aa" font-size="8" font-family="sans-serif">Peitoral Sup.</text>
+                <text x="68" y="75" fill="#a3e635" font-size="8" font-family="sans-serif">Tríceps</text>
+            </svg>`,
+            crossover: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <line x1="12" y1="18" x2="48" y2="46" stroke="#a3e635" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <line x1="108" y1="18" x2="72" y2="46" stroke="#a3e635" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <circle cx="60" cy="24" r="5" class="svg-figure"/>
+                <line x1="60" y1="29" x2="60" y2="62" class="svg-figure"/>
+                <line x1="46" y1="36" x2="60" y2="46" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <line x1="74" y1="36" x2="60" y2="46" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <line x1="60" y1="62" x2="52" y2="80" class="svg-figure"/>
+                <line x1="60" y1="62" x2="68" y2="80" class="svg-figure"/>
+                <text x="26" y="86" fill="#a3e635" font-size="8" font-family="sans-serif">Peitoral / Adução</text>
+            </svg>`,
+            elevacao: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <circle cx="52" cy="22" r="5" class="svg-figure"/>
+                <line x1="52" y1="27" x2="52" y2="60" class="svg-figure"/>
+                <line x1="52" y1="34" x2="22" y2="38" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <line x1="52" y1="34" x2="82" y2="38" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="20" cy="38" r="3.5" fill="#10b981"/>
+                <circle cx="84" cy="38" r="3.5" fill="#10b981"/>
+                <line x1="52" y1="60" x2="44" y2="80" class="svg-figure"/>
+                <line x1="52" y1="60" x2="60" y2="80" class="svg-figure"/>
+                <text x="26" y="14" fill="#a3e635" font-size="8" font-family="sans-serif">Deltoide Lateral</text>
+            </svg>`,
+            triceps: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <line x1="25" y1="10" x2="42" y2="42" stroke="#a3e635" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <circle cx="52" cy="24" r="5" class="svg-figure"/>
+                <line x1="52" y1="29" x2="52" y2="64" class="svg-figure"/>
+                <line x1="52" y1="36" x2="42" y2="54" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <text x="66" y="42" fill="#a1a1aa" font-size="8" font-family="sans-serif">Tríceps</text>
+                <text x="66" y="53" fill="#a3e635" font-size="8" font-family="sans-serif">Extensão</text>
+            </svg>`,
+            terra: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <circle cx="42" cy="24" r="5" class="svg-figure"/>
+                <line x1="45" y1="29" x2="62" y2="48" stroke="#a3e635" stroke-width="5" stroke-linecap="round"/>
+                <line x1="62" y1="48" x2="54" y2="78" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                <line x1="47" y1="34" x2="40" y2="68" class="svg-figure"/>
+                <line x1="25" y1="68" x2="65" y2="68" class="svg-bar"/>
+                <circle cx="30" cy="68" r="6" fill="#27272a" stroke="#a3e635" stroke-width="2"/>
+                <circle cx="60" cy="68" r="6" fill="#27272a" stroke="#a3e635" stroke-width="2"/>
+                <text x="68" y="25" fill="#a1a1aa" font-size="8" font-family="sans-serif">Posterior</text>
+                <text x="68" y="36" fill="#a3e635" font-size="8" font-family="sans-serif">Glúteos</text>
+            </svg>`,
+            puxada: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <line x1="50" y1="6" x2="50" y2="20" stroke="#a3e635" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <line x1="28" y1="20" x2="72" y2="20" class="svg-bar"/>
+                <circle cx="50" cy="34" r="5" class="svg-figure"/>
+                <line x1="50" y1="39" x2="50" y2="68" stroke="#a3e635" stroke-width="5" stroke-linecap="round"/>
+                <line x1="50" y1="42" x2="32" y2="22" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="50" y1="42" x2="68" y2="22" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                <text x="66" y="64" fill="#a3e635" font-size="8" font-family="sans-serif">Dorsal / Larg.</text>
+            </svg>`,
+            remada: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <rect x="10" y="18" width="6" height="58" fill="#3f3f46"/>
+                <line x1="16" y1="46" x2="48" y2="46" stroke="#a3e635" stroke-width="2" stroke-dasharray="3,2"/>
+                <circle cx="58" cy="26" r="5" class="svg-figure"/>
+                <line x1="58" y1="31" x2="58" y2="58" stroke="#a3e635" stroke-width="5" stroke-linecap="round"/>
+                <line x1="58" y1="42" x2="42" y2="46" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="58" y1="58" x2="36" y2="72" class="svg-figure"/>
+                <text x="68" y="42" fill="#a1a1aa" font-size="8" font-family="sans-serif">Dorsais</text>
+                <text x="68" y="53" fill="#a3e635" font-size="8" font-family="sans-serif">Espessura</text>
+            </svg>`,
+            pullover: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <rect x="28" y="54" width="54" height="6" rx="2" fill="#3f3f46"/>
+                <circle cx="32" cy="46" r="5" class="svg-figure"/>
+                <line x1="38" y1="48" x2="72" y2="48" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <line x1="72" y1="48" x2="84" y2="72" class="svg-figure"/>
+                <line x1="44" y1="48" x2="26" y2="26" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="24" cy="24" r="4" fill="#a3e635"/>
+                <text x="58" y="24" fill="#a1a1aa" font-size="8" font-family="sans-serif">Latíssimo</text>
+                <text x="58" y="35" fill="#a3e635" font-size="8" font-family="sans-serif">Smash / Mob.</text>
+            </svg>`,
+            facepull: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <line x1="15" y1="22" x2="55" y2="28" stroke="#a3e635" stroke-width="2" stroke-dasharray="3,2"/>
+                <rect x="8" y="12" width="6" height="65" fill="#3f3f46"/>
+                <circle cx="60" cy="24" r="5" class="svg-figure"/>
+                <line x1="60" y1="29" x2="60" y2="62" class="svg-figure"/>
+                <line x1="60" y1="34" x2="45" y2="28" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <line x1="60" y1="62" x2="52" y2="80" class="svg-figure"/>
+                <line x1="60" y1="62" x2="68" y2="80" class="svg-figure"/>
+                <text x="70" y="34" fill="#a1a1aa" font-size="8" font-family="sans-serif">Manguito</text>
+                <text x="70" y="45" fill="#a3e635" font-size="8" font-family="sans-serif">Rotador</text>
+            </svg>`,
+            rosca: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <circle cx="48" cy="22" r="5" class="svg-figure"/>
+                <line x1="48" y1="27" x2="48" y2="62" class="svg-figure"/>
+                <line x1="48" y1="34" x2="48" y2="48" class="svg-figure"/>
+                <line x1="48" y1="48" x2="64" y2="34" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="65" cy="32" r="4" fill="#a3e635"/>
+                <text x="68" y="56" fill="#a1a1aa" font-size="8" font-family="sans-serif">Bíceps /</text>
+                <text x="68" y="67" fill="#a3e635" font-size="8" font-family="sans-serif">Antebraço</text>
+            </svg>`,
+            thruster: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <circle cx="48" cy="24" r="5" class="svg-figure"/>
+                <line x1="48" y1="29" x2="48" y2="54" class="svg-figure"/>
+                <line x1="48" y1="34" x2="48" y2="10" stroke="#a3e635" stroke-width="4" stroke-linecap="round"/>
+                <line x1="34" y1="10" x2="62" y2="10" class="svg-bar"/>
+                <line x1="48" y1="54" x2="38" y2="76" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                <line x1="48" y1="54" x2="58" y2="76" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                <text x="68" y="34" fill="#a1a1aa" font-size="8" font-family="sans-serif">Potência</text>
+                <text x="68" y="45" fill="#a3e635" font-size="8" font-family="sans-serif">Full Body</text>
+            </svg>`,
+            afundo: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <circle cx="48" cy="22" r="5" class="svg-figure"/>
+                <line x1="48" y1="27" x2="48" y2="50" class="svg-figure"/>
+                <line x1="48" y1="50" x2="68" y2="56" stroke="#a3e635" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="68" y1="56" x2="68" y2="78" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                <line x1="48" y1="50" x2="32" y2="68" class="svg-figure"/>
+                <line x1="32" y1="68" x2="22" y2="78" class="svg-figure"/>
+                <text x="68" y="25" fill="#a1a1aa" font-size="8" font-family="sans-serif">Unilateral</text>
+                <text x="68" y="36" fill="#a3e635" font-size="8" font-family="sans-serif">Arrancada</text>
+            </svg>`,
+            flexao: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <circle cx="24" cy="38" r="5" class="svg-figure"/>
+                <line x1="29" y1="41" x2="86" y2="60" stroke="#a3e635" stroke-width="5" stroke-linecap="round"/>
+                <line x1="34" y1="43" x2="30" y2="68" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="16" y1="69" x2="98" y2="69" stroke="#3f3f46" stroke-width="2"/>
+                <text x="54" y="34" fill="#a3e635" font-size="8" font-family="sans-serif">Peitoral / Core</text>
+            </svg>`,
+            panturrilha: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <rect x="24" y="54" width="28" height="6" rx="2" fill="#3f3f46"/>
+                <circle cx="36" cy="24" r="5" class="svg-figure"/>
+                <line x1="36" y1="29" x2="36" y2="52" class="svg-figure"/>
+                <line x1="36" y1="52" x2="62" y2="52" class="svg-figure"/>
+                <line x1="62" y1="52" x2="62" y2="74" stroke="#a3e635" stroke-width="5" stroke-linecap="round"/>
+                <line x1="62" y1="74" x2="72" y2="78" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                <text x="72" y="34" fill="#a1a1aa" font-size="8" font-family="sans-serif">Sóleo /</text>
+                <text x="72" y="45" fill="#a3e635" font-size="8" font-family="sans-serif">Aquiles</text>
+            </svg>`,
+            woodchopper: `<svg viewBox="0 0 120 90" class="w-full h-24 bg-zinc-950 rounded-xl border border-zinc-800">
+                <line x1="16" y1="20" x2="72" y2="58" stroke="#a3e635" stroke-width="2" stroke-dasharray="3,2"/>
+                <circle cx="52" cy="26" r="5" class="svg-figure"/>
+                <line x1="52" y1="31" x2="52" y2="62" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                <line x1="52" y1="40" x2="34" y2="32" stroke="#a3e635" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="52" y1="62" x2="44" y2="80" class="svg-figure"/>
+                <line x1="52" y1="62" x2="60" y2="80" class="svg-figure"/>
+                <text x="64" y="30" fill="#a3e635" font-size="8" font-family="sans-serif">Core Rotacional</text>
+            </svg>`
+        };
+
+        /* =========================================================
+           3. DIVISÃO COMPLETA AUDITADA (TREINOS A, B e C)
+           ========================================================= */
+        const WORKOUTS = {
+            A: {
+                name: 'Treino A — Push + Quadríceps',
+                subtitle: 'Hipertrofia de peitoral, ombros e tríceps + força de base nas pernas.',
+                primaryMuscles: 'Peitoral Maior, Quadríceps, Glúteos, Deltoides',
+                secondaryMuscles: 'Tríceps Braquial, Core Estabilizador',
+                physiology: 'Alta tensão mecânica no peitoral (supino inclinado + crossover) e no quadríceps (agachamento), gerando hipertrofia completa sem comprometer a recuperação do ombro.',
+                prediction: 'Em 4 a 6 semanas você notará maior potência na aceleração do smash, estabilidade nos voleios firmes e arrancadas mais fortes após defesas baixas.',
+                exercises: [
+                    { id: 'agachamento', name: 'Agachamento Livre', badge: 'Obrigatório', baseSets: 3, reps: '6-8', rest: '120s', svg: SVGS.agachamento, defaultWeight: 60,
+                      taperSwap: { name: 'Box Squat Rápido (Ativação)', reps: '5 reps velozes', badge: 'Tapering • Sem DOMS' } },
+                    { id: 'supino_inc', name: 'Supino Inclinado com Halteres', badge: 'Peitoral Sup.', baseSets: 3, reps: '8-10', rest: '90s', svg: SVGS.supino_inc, defaultWeight: 20,
+                      taperSwap: { name: 'Supino Leve Explosivo (Halter)', reps: '6 reps rápidas', badge: 'Tapering' } },
+                    { id: 'crossover', name: 'Crucifixo Crossover', badge: 'Obrigatório', baseSets: 3, reps: '12-15', rest: '60s', svg: SVGS.crossover, defaultWeight: 15 },
+                    { id: 'elevacao', name: 'Elevação Lateral', badge: 'Deltoide Lat.', baseSets: 3, reps: '12-15', rest: '60s', svg: SVGS.elevacao, defaultWeight: 10 },
+                    { id: 'triceps', name: 'Tríceps Corda na Polia', badge: 'Braços', baseSets: 3, reps: '10-12', rest: '60s', svg: SVGS.triceps, defaultWeight: 20 }
+                ]
+            },
+            B: {
+                name: 'Treino B — Pull + Cadeia Posterior',
+                subtitle: 'Costas completas (largura + espessura), posterior de coxa, ombro saudável e bíceps.',
+                primaryMuscles: 'Dorsais, Romboides, Isquiotibiais, Glúteos',
+                secondaryMuscles: 'Manguito Rotador, Deltoide Posterior, Bíceps, Antebraço',
+                physiology: 'Equilíbrio postural e força de extensão de quadril (Terra/RDL), combinado à tração vertical e horizontal para alavanca aérea e blindagem do ombro via Facepull.',
+                prediction: 'Em 4 semanas você terá maior velocidade de braço nos golpes aéreos, pegada firme nos bloqueios de rede e redução de fadiga lombar em jogos de 3 sets.',
+                exercises: [
+                    { id: 'terra', name: 'Levantamento Terra / RDL', badge: 'Obrigatório', baseSets: 3, reps: '5-8', rest: '120s', svg: SVGS.terra, defaultWeight: 60,
+                      taperSwap: { name: 'RDL Leve (Ativação Posterior)', reps: '6 reps controladas', badge: 'Tapering • Sem Fadiga' } },
+                    { id: 'puxada', name: 'Puxada Alta (Lat Pulldown)', badge: 'Costas Larg.', baseSets: 3, reps: '8-10', rest: '90s', svg: SVGS.puxada, defaultWeight: 45 },
+                    { id: 'remada', name: 'Remada Curvada / Baixa', badge: 'Costas Esp.', baseSets: 3, reps: '8-10', rest: '90s', svg: SVGS.remada, defaultWeight: 40,
+                      taperSwap: { name: 'Remada na Polia Leve (Escapular)', reps: '10 reps fluidas', badge: 'Tapering' } },
+                    { id: 'pullover', name: 'Pullover na Polia / Halter', badge: 'Obrigatório', baseSets: 3, reps: '10-12', rest: '75s', svg: SVGS.pullover, defaultWeight: 20 },
+                    { id: 'facepull', name: 'Facepull na Polia', badge: 'Obrigatório • Ombro', baseSets: 3, reps: '12-15', rest: '60s', svg: SVGS.facepull, defaultWeight: 18 },
+                    { id: 'rosca', name: 'Rosca Direta / Martelo', badge: 'Braços', baseSets: 2, reps: '10-12', rest: '60s', svg: SVGS.rosca, defaultWeight: 12 }
+                ]
+            },
+            C: {
+                name: 'Treino C — Full Body Explosivo, Padel & Core',
+                subtitle: 'Tripla extensão sob fadiga, força unilateral, blindagem de Aquiles e core rotacional.',
+                primaryMuscles: 'Quadríceps, Glúteos, Ombros, Sóleo, Peitoral',
+                secondaryMuscles: 'Oblíquos, Core Anti-Rotação, Estabilizadores de Tornozelo',
+                physiology: 'Aumento da taxa de produção de força (RFD) via Thruster e transferência de torque pelo tronco (Woodchopper), somado à proteção do tendão de Aquiles.',
+                prediction: 'Em 3 a 5 semanas você sentirá split-steps mais reativos, recuperação cardíaca acelerada entre os pontos e rotação mais fluida nas bandejas e víboras.',
+                exercises: [
+                    { id: 'thruster', name: 'Thruster', badge: 'Obrigatório', baseSets: 3, reps: '6-8', rest: '90s', svg: SVGS.thruster, defaultWeight: 30,
+                      taperSwap: { name: 'Thruster Veloz (Carga Leve)', reps: '5 reps explosivas', badge: 'Tapering • RFD' } },
+                    { id: 'afundo', name: 'Afundo / Agachamento Búlgaro', badge: 'Unilateral', baseSets: 3, reps: '8/perna', rest: '75s', svg: SVGS.afundo, defaultWeight: 14,
+                      taperSwap: { name: 'Step-up Leve (Estabilidade)', reps: '6/perna', badge: 'Tapering' } },
+                    { id: 'flexao', name: 'Flexão / Supino Reto', badge: 'Peitoral Vol.', baseSets: 3, reps: '8-10', rest: '75s', svg: SVGS.flexao, defaultWeight: 20 },
+                    { id: 'panturrilha', name: 'Elevação de Panturrilha (Aquiles)', badge: 'Prevenção', baseSets: 3, reps: '12-15', rest: '60s', svg: SVGS.panturrilha, defaultWeight: 35 },
+                    { id: 'woodchopper', name: 'Rotação no Cabo (Woodchopper)', badge: 'Core Padel', baseSets: 3, reps: '12/lado', rest: '45s', svg: SVGS.woodchopper, defaultWeight: 12 }
+                ]
+            }
+        };
+
+        /* =========================================================
+           4. PERIODIZAÇÃO 52 SEMANAS (Baseada em Evidências)
+           ========================================================= */
+        function getPhaseForWeek(w) {
+            if (w <= 3) return { name: 'Base & Tendões', short: 'Base', color: 'teal', rir: 'RIR 2-3', volMult: 0.9 };
+            if (w === 4) return { name: 'Tapering Pré-Torneio (24/01)', short: 'Tapering', color: 'red', rir: 'RIR 3-4', volMult: 0.5, isTaper: true };
+            if (w <= 16) return { name: 'Hipertrofia / Acumulação', short: 'Hipertrofia', color: 'lime', rir: 'RIR 1-2', volMult: 1.0 };
+            if (w <= 28) return { name: 'Força Máxima & Estrutura', short: 'Força Máx.', color: 'blue', rir: 'RIR 1-2', volMult: 0.9 };
+            if (w <= 40) return { name: 'Conversão em Potência', short: 'Potência', color: 'purple', rir: 'RIR 2', volMult: 0.85 };
+            return { name: 'Manutenção & Picos', short: 'Manutenção', color: 'emerald', rir: 'RIR 2-3', volMult: 0.75 };
+        }
+
+        // Mapeia semana 1..52 para um intervalo de datas começando em 28/12/2026 (Seg-Dom) para que 24/01/2027 caia na Semana 4
+        function getWeekDateRange(weekNum) {
+            const baseStart = new Date(2026, 11, 28); // 28 Dez 2026 (Seg)
+            const start = new Date(baseStart);
+            start.setDate(baseStart.getDate() + (weekNum - 1) * 7);
+            const dates = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                dates.push(formatDateKey(d));
+            }
+            return dates;
+        }
+
+        function countEventsInWeek(weekNum) {
+            const dates = getWeekDateRange(weekNum);
+            let jogos = 0, treinos = 0, campeonatos = 0;
+            const list = [];
+            dates.forEach(key => {
+                (state.events[key] || []).forEach(ev => {
+                    if (ev.type === 'jogo') jogos++;
+                    if (ev.type === 'treino') treinos++;
+                    if (ev.type === 'campeonato') campeonatos++;
+                    list.push({ date: key, ...ev });
+                });
+            });
+            return { jogos, treinos, campeonatos, list, dates };
+        }
+
+        /* =========================================================
+           5. ALGORITMO COACH LIVE (Semana Atual + Próxima Semana)
+           ========================================================= */
+        function computeCoachLive() {
+            const phase = getPhaseForWeek(state.currentWeek);
+            const curEvs = countEventsInWeek(state.currentWeek);
+            const nextEvs = state.currentWeek < 52 ? countEventsInWeek(state.currentWeek + 1) : { jogos: 0, treinos: 0, campeonatos: 0 };
+
+            let volMult = phase.volMult;
+            let rir = phase.rir;
+            let isTaper = Boolean(phase.isTaper || curEvs.campeonatos > 0);
+            let message = `Semana ${state.currentWeek} (${phase.name}): plano otimizado para hipertrofia completa e Padel.`;
+
+            if (isTaper) {
+                volMult = 0.5;
+                rir = 'RIR 3-4';
+                message = `🏆 Semana de Campeonato / Tapering! Volume -50% e exercícios excêntricos pesados trocados por variantes rápidas/leves.`;
+            } else if (nextEvs.campeonatos > 0) {
+                volMult = Math.min(volMult, 0.75);
+                rir = 'RIR 2-3';
+                message = `⏳ Pré-Tapering ativo! Há campeonato() na próxima semana — volume reduzido (~25%) para iniciar a dissipação de fadiga.`;
+            } else if (curEvs.jogos + curEvs.treinos >= 4) {
+                volMult = Math.min(volMult, 0.7);
+                rir = 'RIR 2-3';
+                message = `🔥 Alta carga de quadra nesta semana (${curEvs.jogos} jogo(s), ${curEvs.treinos} treino(s)). Volume reduzido (~30%) para proteger pernas e Aquiles.`;
+            }
+
+            const volPercent = Math.round(volMult * 100);
+            const estMinutes = Math.max(30, Math.min(50, Math.round(48 * volMult)));
+
+            const curDetail = curEvs.campeonatos > 0
+                ? `${curEvs.campeonatos} campeonato() • Tapering ativo`
+                : `${curEvs.jogos} jogo(s), ${curEvs.treinos} treino(s)`;
+            const nextDetail = nextEvs.campeonatos > 0
+                ? `${nextEvs.campeonatos} campeonato() • Pré-taper aplicado`
+                : `${nextEvs.jogos} jogo(s), ${nextEvs.treinos} treino(s)`;
+
+            return { volMult, volPercent, rir, isTaper, message, estMinutes, phase, curEvs, nextEvs, curDetail, nextDetail };
+        }
+
+        /* =========================================================
+           6. NAVEGAÇÃO & UTILITÁRIOS
+           ========================================================= */
+        function formatDateKey(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('tab-active', btn.dataset.tab === tabName);
+                btn.classList.toggle('text-white', btn.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-lime-400', isActive);
+                btn.classList.toggle('text-zinc-400', !isActive);
+            });
+
+            if (tabName === 'calendario') renderCalendar();
+            if (tabName === 'periodizacao') renderPeriodization();
+            if (tabName === 'historico') renderHistoryAndAudit();
+            if (tabName === 'checkin') renderCheckinSummary();
+            if (tabName === 'perfil') renderProfile();
+        };
+
+        function updateHeader() {
+            const phase = getPhaseForWeek(state.currentWeek);
+            document.getElementById('header-week-num').textContent = state.currentWeek;
+            document.getElementById('header-phase-badge').textContent = `Sem. ${state.currentWeek} • ${phase.name}`;
+        }
+
+        /* =========================================================
+           7. ABA HOJE / TREINO
+           ========================================================= */
+        window.selectWorkout = function(code) {
+            state.currentWorkout = code;
+            saveState();
+            renderWorkout();
+        };
+
+        function renderWorkout() {
+            const live = computeCoachLive();
+            document.getElementById('coach-live-message').textContent = live.message;
+            document.getElementById('coach-live-vol').textContent = `${live.volPercent}%`;
+            document.getElementById('coach-live-rir').textContent = live.rir;
+            document.getElementById('coach-live-time').textContent = `~${live.estMinutes} min`;
+            document.getElementById('coach-current-week-detail').textContent = live.curDetail;
+            document.getElementById('coach-next-week-detail').textContent = live.nextDetail;
+
+            const modeBadge = document.getElementById('workout-mode-badge');
+            modeBadge.classList.toggle('hidden', !live.isTaper);
+
+            ['A', 'B', 'C'].forEach(code => {
+                const btn = document.getElementById(`btn-workout-${code}`);
+                btn.className = code === state.currentWorkout
+                    ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-lime-400 text-zinc-950 transition'
+                    : 'px-4 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+            });
+
+            const w = WORKOUTS[state.currentWorkout];
+            document.getElementById('workout-title').textContent = w.name;
+            document.getElementById('workout-subtitle').textContent = w.subtitle;
+
+            const container = document.getElementById('exercises-container');
+            container.innerHTML = '';
+
+            w.exercises.forEach(ex => {
+                const useSwap = live.isTaper && ex.taperSwap;
+                const displayName = useSwap ? ex.taperSwap.name : ex.name;
+                const displayReps = useSwap ? ex.taperSwap.reps : ex.reps;
+                const displayBadge = useSwap ? ex.taperSwap.badge : ex.badge;
+                const adjustedSets = Math.max(1, Math.round(ex.baseSets * live.volMult));
+
+                if (!state.workoutLogs[ex.id]) {
+                    state.workoutLogs[ex.id] = Array.from({ length: ex.baseSets }, () => ({
+                        weight: ex.defaultWeight,
+                        reps: 10,
+                        done: false
+                    }));
+                }
+                while (state.workoutLogs[ex.id].length < adjustedSets) {
+                    state.workoutLogs[ex.id].push({ weight: ex.defaultWeight, reps: 10, done: false });
+                }
+
+                let setsHtml = '';
+                for (let i = 0; i < adjustedSets; i++) {
+                    const s = state.workoutLogs[ex.id][i];
+                    setsHtml += `
+                        <div class="grid grid-cols-12 items-center gap-2 py-1.5 border-t border-zinc-800/80">
+                            <div class="col-span-2 text-xs font-bold text-zinc-400">S${i + 1}</div>
+                            <div class="col-span-4">
+                                <input type="number" value="${s.weight}" onchange="window.updateSet('${ex.id}', ${i}, 'weight', this.value)"
+                                    class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-center text-sm text-white focus:border-lime-400 focus:outline-none">
+                            </div>
+                            <div class="col-span-4">
+                                <input type="number" value="${s.reps}" onchange="window.updateSet('${ex.id}', ${i}, 'reps', this.value)"
+                                    class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-center text-sm text-white focus:border-lime-400 focus:outline-none">
+                            </div>
+                            <div class="col-span-2 flex justify-end">
+                                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="window.updateSet('${ex.id}', ${i}, 'done', this.checked)"
+                                    class="w-5 h-5 accent-lime-400 rounded cursor-pointer">
+                            </div>
+                        </div>`;
+                }
+
+                const badgeColor = useSwap
+                    ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                    : ex.badge.includes('Obrigatório')
+                        ? 'bg-lime-400/15 text-lime-400 border-lime-400/30'
+                        : 'bg-zinc-800 text-zinc-300 border-zinc-700';
+
+                const card = document.createElement('div');
+                card.className = `bg-zinc-900 border ${useSwap ? 'border-red-500/30' : 'border-zinc-800'} rounded-2xl p-4 space-y-3`;
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="sm:w-44 shrink-0">${ex.svg}</div>
+                        <div class="flex-1 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h3 class="text-base font-bold text-white">${displayName}</h3>
+                                        <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeColor}">${displayBadge}</span>
+                                    </div>
+                                    <p class="text-xs text-zinc-400 mt-0.5">${adjustedSets} séries • Alvo: ${displayReps} • Descanso: ${ex.rest}</p>
+                                </div>
+                                <span class="px-2 py-1 rounded-lg bg-zinc-800 text-[10px] font-bold text-emerald-400 shrink-0">${live.rir}</span>
+                            </div>
+                            <div class="grid grid-cols-12 text-[10px] font-semibold uppercase text-zinc-500 pt-1">
+                                <div class="col-span-2">Série</div>
+                                <div class="col-span-4 text-center">Carga (kg)</div>
+                                <div class="col-span-4 text-center">Reps</div>
+                                <div class="col-span-2 text-right">Ok</div>
+                            </div>
+                            ${setsHtml}
+                        </div>
+                    </div>`;
+                container.appendChild(card);
+            });
+        }
+
+        window.updateSet = function(exId, idx, field, val) {
+            if (!state.workoutLogs[exId] || !state.workoutLogs[exId][idx]) return;
+            state.workoutLogs[exId][idx][field] = field === 'done' ? Boolean(val) : Number(val);
+            saveState();
+        };
+
+        window.finishWorkout = function() {
+            const w = WORKOUTS[state.currentWorkout];
+            const live = computeCoachLive();
+            let totalVolume = 0;
+            let doneSets = 0;
+
+            w.exercises.forEach(ex => {
+                (state.workoutLogs[ex.id] || []).forEach(s => {
+                    if (s.done) {
+                        doneSets++;
+                        totalVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+                    }
+                });
+            });
+
+            const todayKey = formatDateKey(new Date());
+            state.history.unshift({
+                date: todayKey,
+                workout: state.currentWorkout,
+                name: w.name,
+                volume: totalVolume,
+                sets: doneSets,
+                duration: live.estMinutes,
+                week: state.currentWeek
+            });
+
+            if (!state.events[todayKey]) state.events[todayKey] = [];
+            state.events[todayKey].push({ type: 'academia', label: `Treino ${state.currentWorkout}` });
+
+            document.getElementById('finish-modal-title').textContent = `Treino ${state.currentWorkout} Concluído!`;
+            document.getElementById('finish-volume').textContent = `${totalVolume.toLocaleString('pt-BR')} kg`;
+            document.getElementById('finish-sets').textContent = doneSets;
+            document.getElementById('finish-time').textContent = `${live.estMinutes} min`;
+            document.getElementById('finish-muscles-primary').innerHTML = `<strong class="text-white">Primários:</strong> ${w.primaryMuscles}`;
+            document.getElementById('finish-muscles-secondary').innerHTML = `<strong class="text-zinc-300">Secundários:</strong> ${w.secondaryMuscles}`;
+            document.getElementById('finish-physiology').textContent = w.physiology;
+            document.getElementById('finish-prediction').textContent = w.prediction;
+
+            const order = { A: 'B', B: 'C', C: 'A' };
+            state.currentWorkout = order[state.currentWorkout];
+            saveState();
+
+            document.getElementById('finish-modal').classList.remove('hidden');
+            renderWorkout();
+        };
+
+        window.closeFinishModal = function() {
+            document.getElementById('finish-modal').classList.add('hidden');
+        };
+
+        /* =========================================================
+           8. CHECK-IN PADEL
+           ========================================================= */
+        window.quickLogPadel = function(type) {
+            const dates = getWeekDateRange(state.currentWeek);
+            const targetKey = dates[0]; // Registra na semana ativa
+            if (!state.events[targetKey]) state.events[targetKey] = [];
+            const labels = { treino: 'treino()', jogo: 'jogo()', campeonato: 'campeonato()' };
+            state.events[targetKey].push({ type, label: labels[type] });
+            saveState();
+            renderCheckinSummary();
+            renderWorkout();
+        };
+
+        function renderCheckinSummary() {
+            document.getElementById('checkin-week-num').textContent = state.currentWeek;
+            const summary = countEventsInWeek(state.currentWeek);
+            const el = document.getElementById('checkin-week-summary');
+            if (summary.list.length === 0) {
+                el.innerHTML = '<p class="text-zinc-500 text-xs">Nenhum evento registrado nesta semana ainda.</p>';
+                return;
+            }
+            el.innerHTML = summary.list.map(ev => {
+                const color = ev.type === 'campeonato' ? 'text-red-400' : ev.type === 'jogo' ? 'text-emerald-400' : ev.type === 'treino' ? 'text-blue-400' : 'text-purple-400';
+                return `<div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2">
+                    <span class="font-semibold ${color}">${ev.label}</span>
+                    <span class="text-xs text-zinc-500">${ev.date}</span>
+                </div>`;
+            }).join('');
+        }
+
+        /* =========================================================
+           9. CALENDÁRIO INTERATIVO (Janeiro 2027+)
+           ========================================================= */
+        let selectedDateKey = null;
+
+        window.changeMonth = function(delta) {
+            state.calendarView.month += delta;
+            if (state.calendarView.month < 0) { state.calendarView.month = 11; state.calendarView.year--; }
+            else if (state.calendarView.month > 11) { state.calendarView.month = 0; state.calendarView.year++; }
+            saveState();
+            renderCalendar();
+        };
+
+        function renderCalendar() {
+            const { year, month } = state.calendarView;
+            const date = new Date(year, month, 1);
+            document.getElementById('calendar-month-year').textContent = date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+            const firstDay = date.getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.innerHTML += `<div class="h-16 sm:h-20 rounded-xl bg-zinc-950/40 border border-zinc-900/50"></div>`;
+            }
+
+            const dotColors = { jogo: 'bg-emerald-500', campeonato: 'bg-red-500', treino: 'bg-blue-500', academia: 'bg-purple-500' };
+            for (let d = 1; d <= daysInMonth; d++) {
+                const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const evs = state.events[key] || [];
+                const isChamp = key === '2027-01-24' || evs.some(e => e.type === 'campeonato');
+                const dots = evs.map(e => `<span class="w-2 h-2 rounded-full ${dotColors[e.type] || 'bg-zinc-400'}"></span>`).join('');
+                grid.innerHTML += `
+                    <button onclick="window.openCalendarModal('${key}')"
+                        class="h-16 sm:h-20 p-1.5 rounded-xl bg-zinc-950 border ${isChamp ? 'border-red-500/70' : 'border-zinc-800'} hover:border-zinc-600 transition flex flex-col items-start justify-between text-left">
+                        <span class="text-xs font-bold ${isChamp ? 'text-red-400' : 'text-zinc-300'}">${d}</span>
+                        <div class="flex flex-wrap gap-1 w-full">${dots}</div>
+                    </button>`;
+            }
+        }
+
+        window.openCalendarModal = function(key) {
+            selectedDateKey = key;
+            document.getElementById('modal-date-title').textContent = `Eventos em ${key}`;
+            renderModalEvents();
+            document.getElementById('calendar-modal').classList.remove('hidden');
+        };
+
+        window.closeCalendarModal = function() {
+            document.getElementById('calendar-modal').classList.add('hidden');
+        };
+
+        function renderModalEvents() {
+            const container = document.getElementById('modal-day-events');
+            const evs = state.events[selectedDateKey] || [];
+            if (evs.length === 0) {
+                container.innerHTML = '<p class="text-xs text-zinc-500">Nenhum evento neste dia.</p>';
+                return;
+            }
+            container.innerHTML = evs.map((ev, idx) => `
+                <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
+                    <span class="font-semibold text-white">${ev.label} (${ev.type})</span>
+                    <button onclick="window.removeEvent(${idx})" class="text-red-400 hover:text-red-300 font-bold">Remover</button>
+                </div>`).join('');
+        }
+
+        window.addEventToSelectedDate = function(type) {
+            if (!selectedDateKey) return;
+            if (!state.events[selectedDateKey]) state.events[selectedDateKey] = [];
+            const labels = { jogo: 'jogo()', campeonato: 'campeonato()', treino: 'treino()', academia: `Academia (${state.currentWorkout})` };
+            state.events[selectedDateKey].push({ type, label: labels[type] });
+            saveState();
+            renderModalEvents();
+            renderCalendar();
+            renderWorkout();
+        };
+
+        window.removeEvent = function(idx) {
+            if (!selectedDateKey || !state.events[selectedDateKey]) return;
+            state.events[selectedDateKey].splice(idx, 1);
+            if (state.events[selectedDateKey].length === 0) delete state.events[selectedDateKey];
+            saveState();
+            renderModalEvents();
+            renderCalendar();
+            renderWorkout();
+        };
+
+        /* =========================================================
+           10. PERIODIZAÇÃO (52 SEMANAS)
+           ========================================================= */
+        window.changeWeek = function(delta) {
+            state.currentWeek = Math.max(1, Math.min(52, state.currentWeek + delta));
+            saveState();
+            updateHeader();
+            renderPeriodization();
+            renderWorkout();
+        };
+
+        window.setWeek = function(w) {
+            state.currentWeek = w;
+            saveState();
+            updateHeader();
+            renderPeriodization();
+            renderWorkout();
+        };
+
+        function renderPeriodization() {
+            const labelEl = document.getElementById('period-current-week-label');
+            if (labelEl) labelEl.textContent = `Sem ${state.currentWeek}`;
+            const grid = document.getElementById('periodization-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const colorClasses = {
+                teal: 'border-teal-400/30 text-teal-300 bg-teal-400/5',
+                lime: 'border-lime-400/30 text-lime-400 bg-lime-400/5',
+                blue: 'border-blue-400/30 text-blue-400 bg-blue-400/5',
+                purple: 'border-purple-400/30 text-purple-400 bg-purple-400/5',
+                red: 'border-red-400/30 text-red-400 bg-red-400/5',
+                emerald: 'border-emerald-400/30 text-emerald-400 bg-emerald-400/5'
+            };
+
+            for (let w = 1; w <= 52; w++) {
+                const phase = getPhaseForWeek(w);
+                const isActive = w === state.currentWeek;
+                grid.innerHTML += `
+                    <button onclick="window.setWeek(${w})"
+                        class="p-2.5 rounded-xl border text-left transition ${isActive ? 'ring-2 ring-lime-400 bg-zinc-800' : colorClasses[phase.color]}">
+                        <div class="text-xs font-extrabold text-white">S${w}</div>
+                        <div class="text-[10px] font-semibold truncate">${phase.short}</div>
+                    </button>`;
+            }
+        }
+
+        /* =========================================================
+           11. HISTÓRICO & AUDITORIA DE VOLUME SEMANAL
+           ========================================================= */
+        const MUSCLE_BASE_SETS = [
+            { group: 'Peitoral', base: 11, target: 12 },
+            { group: 'Costas (Dorsal & Meio)', base: 12, target: 12 },
+            { group: 'Quadríceps', base: 10, target: 12 },
+            { group: 'Posterior / Glúteos', base: 10, target: 12 },
+            { group: 'Ombros (Lat. & Post.)', base: 11, target: 12 },
+            { group: 'Braços (Bíceps & Tríceps)', base: 10, target: 12 },
+            { group: 'Panturrilha / Core', base: 8, target: 10 }
+        ];
+
+        function renderHistoryAndAudit() {
+            const live = computeCoachLive();
+            document.getElementById('audit-multiplier-badge').textContent = `Multiplicador Coach Live: ${live.volPercent}%`;
+
+            const auditContainer = document.getElementById('muscle-audit-container');
+            auditContainer.innerHTML = MUSCLE_BASE_SETS.map(m => {
+                const adjusted = Math.max(3, Math.round(m.base * live.volMult));
+                const pct = Math.min(100, Math.round((adjusted / m.target) * 100));
+                const barColor = live.isTaper ? 'bg-red-400' : pct >= 75 ? 'bg-lime-400' : 'bg-emerald-400';
+                return `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-zinc-200">${m.group}</span>
+                            <span class="font-extrabold text-lime-400">${adjusted} séries/sem</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} transition-all" style="width: ${pct}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            const totalWorkouts = state.history.length;
+            const totalVol = state.history.reduce((acc, h) => acc + (h.volume || 0), 0);
+            document.getElementById('stat-total-workouts').textContent = totalWorkouts;
+            document.getElementById('stat-total-volume').textContent = `${totalVol.toLocaleString('pt-BR')} kg`;
+            document.getElementById('stat-next-workout').textContent = `Treino ${state.currentWorkout}`;
+
+            const list = document.getElementById('history-list');
+            if (totalWorkouts === 0) {
+                list.innerHTML = '<p class="text-sm text-zinc-500">Nenhuma sessão concluída ainda. Finalize um treino na aba "Hoje / Treino"!</p>';
+                return;
+            }
+            list.innerHTML = state.history.slice(0, 15).map(h => `
+                <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl p-3.5">
+                    <div>
+                        <div class="text-sm font-bold text-white">${h.name}</div>
+                        <div class="text-xs text-zinc-500">${h.date} • Semana ${h.week} • ~${h.duration} min</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm font-extrabold text-lime-400">${(h.volume || 0).toLocaleString('pt-BR')} kg</div>
+                        <div class="text-[10px] text-zinc-400">${h.sets} séries</div>
+                    </div>
+                </div>`).join('');
+        }
+
+        /* =========================================================
+           12. PERFIL & IMC
+           ========================================================= */
+        function renderProfile() {
+            document.getElementById('input-weight').value = state.profile.weight;
+            document.getElementById('input-height').value = state.profile.height;
+            document.getElementById('input-target-weight').value = state.profile.targetWeight;
+            document.getElementById('input-target-bf').value = state.profile.targetBF;
+            document.getElementById('goal-weight-text').textContent = `${state.profile.targetWeight} kg`;
+            document.getElementById('goal-bf-text').textContent = `${state.profile.targetBF}%`;
+            window.updateIMC();
+        }
+
+        window.updateIMC = function() {
+            const w = parseFloat(document.getElementById('input-weight').value) || 0;
+            const h = parseFloat(document.getElementById('input-height').value) || 1;
+            const imc = w / (h * h);
+            document.getElementById('profile-imc').textContent = imc.toFixed(1);
+            let label = 'Peso Normal';
+            if (imc < 18.5) label = 'Abaixo do peso';
+            else if (imc >= 25 && imc < 30) label = 'Sobrepeso';
+            else if (imc >= 30) label = 'Obesidade';
+            document.getElementById('profile-imc-label').textContent = label;
+        };
+
+        window.saveProfile = function() {
+            state.profile.weight = parseFloat(document.getElementById('input-weight').value) || 78.5;
+            state.profile.height = parseFloat(document.getElementById('input-height').value) || 1.87;
+            state.profile.targetWeight = parseFloat(document.getElementById('input-target-weight').value) || 85;
+            state.profile.targetBF = parseFloat(document.getElementById('input-target-bf').value) || 12;
+            document.getElementById('goal-weight-text').textContent = `${state.profile.targetWeight} kg`;
+            document.getElementById('goal-bf-text').textContent = `${state.profile.targetBF}%`;
+            saveState();
+            const toast = document.getElementById('profile-saved-toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2500);
+        };
+
+        /* =========================================================
+           13. INICIALIZAÇÃO
+           ========================================================= */
+        window.onload = function() {
+            updateHeader();
+            renderWorkout();
+            renderProfile();
+            window.switchTab('hoje');
+        };
+    </script>
+</body>
+</html>
